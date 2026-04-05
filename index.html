@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kinematics Final MCQ Test</title>
+    <style>
+        :root { --correct: green; --wrong: red; --bg: #f4f4f4; }
+        body { font-family: 'Segoe UI', sans-serif; background: var(--bg); display: flex; justify-content: center; padding: 20px; }
+        .container { background: white; padding: 30px; border-radius: 10px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); width: 100%; max-width: 700px; }
+        .hidden { display: none; }
+        
+        .header-info { display: flex; justify-content: space-between; font-weight: bold; margin-bottom: 20px; padding-bottom: 10px; border-bottom: 2px solid #eee; }
+        #timer { color: var(--wrong); font-size: 1.2em; }
+
+        .q-text { font-size: 1.2rem; margin-bottom: 20px; line-height: 1.6; }
+        .option { display: block; padding: 12px; margin: 10px 0; border: 2px solid #ccc; border-radius: 5px; cursor: pointer; transition: 0.3s; }
+        
+        .correct { background-color: var(--correct) !important; color: white; border-color: var(--correct); }
+        .wrong { background-color: var(--wrong) !important; color: white; border-color: var(--wrong); }
+        
+        .solution { margin-top: 20px; padding: 15px; border: 2px solid #333; background: #fafafa; line-height: 1.5; font-style: italic; }
+        .nav-btns { margin-top: 30px; display: flex; justify-content: space-between; }
+        
+        button { padding: 12px 25px; cursor: pointer; border: none; border-radius: 5px; background: #333; color: white; font-weight: bold; }
+        button:disabled { background: #999; cursor: not-allowed; }
+
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th, td { border: 1px solid #ddd; padding: 12px; text-align: center; }
+        input { width: 100%; padding: 12px; margin: 10px 0; border: 1px solid #ccc; border-radius: 5px; box-sizing: border-box; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div id="login-box">
+        <h2>Kinematics Test Login</h2>
+        <input type="text" id="userIn" placeholder="Login ID">
+        <input type="password" id="passIn" placeholder="Password">
+        <button onclick="login()" style="width:100%">START TEST</button>
+        <p id="err" style="color:red; text-align:center;"></p>
+    </div>
+
+    <div id="test-box" class="hidden">
+        <div class="header-info">
+            <span>Question: <span id="q-idx">1</span> / 35</span>
+            <span id="timer">60:00</span>
+        </div>
+        
+        <div id="q-container">
+            <div class="q-text" id="q-display"></div>
+            <div id="opt-display"></div>
+            <button id="check-btn" onclick="checkQ()">CHECK ANSWER</button>
+            <div id="sol-box" class="solution hidden"></div>
+        </div>
+
+        <div class="nav-btns">
+            <button id="p-btn" onclick="nav(-1)">PREVIOUS</button>
+            <button id="n-btn" onclick="nav(1)">NEXT</button>
+            <button id="s-btn" class="hidden" onclick="finish()">SUBMIT TEST</button>
+        </div>
+    </div>
+
+    <div id="result-box" class="hidden">
+        <h2>Performance Report</h2>
+        <p style="font-size: 1.5rem; font-weight: bold;">Final Score: <span id="score-val"></span> / 35</p>
+        <div id="analytics"></div>
+        <button onclick="location.reload()" style="margin-top:20px;">Restart New Session</button>
+    </div>
+</div>
+
+<script>
+    const questions = [
+        { q: "A body is projected with a velocity u. It passes through a certain point above the ground after t1 second. The time interval after which the body passes through the same point during the return journey is:", options: ["(u/g - t1^2)", "2(u/g - t1)", "(u/g - t1)", "(u^2/g^2 - t1)"], correct: 1, sol: "Total time of flight is 2u/g. The body reaches height h at t1 and returns to the same point at T - t1. The interval is (T-t1) - t1 = 2u/g - 2t1 = 2(u/g - t1)." },
+        { q: "A ball is dropped from the top of a tower. After 2 s another ball is thrown vertically downwards with a speed of 40 m/s. After how much time and at what distance below the top of tower the balls meet?", options: ["2s, 40m", "3s, 45m", "2.33s, 26.6m", "4s, 80m"], correct: 2, sol: "Equating s1 = 0.5gt^2 and s2 = 40(t-2) + 0.5g(t-2)^2. Solving for t gives 2.33s and distance 26.6m." },
+        { q: "The displacement of a particle moving in a straight line is s = 6 + 12t - 2t^2. The distance covered by particle in first 5 s is:", options: ["20 m", "32 m", "24 m", "26 m"], correct: 3, sol: "v = 12 - 4t. v=0 at t=3s. Distance = |s(3)-s(0)| + |s(5)-s(3)| = |24-6| + |16-24| = 18 + 8 = 26m." },
+        { q: "A particle starts from rest, accelerates at 2 m/s^2 for 10 s, moves at constant speed for 30 s and decelerates at 4 m/s^2 for 5 s. Total distance?", options: ["750 m", "800 m", "700 m", "850 m"], correct: 0, sol: "d1 = 0.5*2*100 = 100. d2 = 20*30 = 600. d3 = 20*5 - 0.5*4*25 = 50. Total = 750m." },
+        { q: "A body thrown vertically up passes the height of 10.2 m twice in an interval of 10 s. Initial velocity?", options: ["52 m/s", "61 m/s", "45 m/s", "26 m/s"], correct: 0, sol: "Using Δt = (2/g)√(u^2 - 2gh), solve for u with Δt=10 and h=10.2." },
+        { q: "s = t^3 - 6t^2 + 18t + 9. The minimum velocity attained is:", options: ["29 m/s", "5 m/s", "6 m/s", "12 m/s"], correct: 2, sol: "v = 3t^2 - 12t + 18. a = 6t - 12 = 0 at t=2. v_min = 3(4) - 24 + 18 = 6 m/s." },
+        { q: "Stone falls freely. Distance in last second equals distance in first 3 s. Time in air?", options: ["5 s", "12 s", "15 s", "8 s"], correct: 0, sol: "0.5*g*3^2 = g(n - 0.5). 4.5 = n - 0.5 => n = 5s." },
+        { q: "Train accelerates to 40 m/s in 20s, stays for 20s, stops in 40s. Average velocity?", options: ["80/3 m/s", "40 m/s", "25 m/s", "30 m/s"], correct: 2, sol: "Total distance = Area under v-t graph = 2000m. Total time = 80s. Avg = 2000/80 = 25 m/s." },
+        { q: "Ball at height 80m twice in 6s interval. Initial speed u?", options: ["50 m/s", "40 m/s", "60 m/s", "45 m/s"], correct: 0, sol: "6 = (2/10)√(u^2 - 1600). Solve for u = 50 m/s." },
+        { q: "Starts from rest, travels 120cm in 6th second. Acceleration?", options: ["0.20 m/s^2", "0.027 m/s^2", "0.218 m/s^2", "0.03 m/s^2"], correct: 2, sol: "1.2 = a(6 - 0.5) => a = 1.2/5.5 = 0.218 m/s^2." },
+        { q: "Up in t1, Down in t2. Free fall time t from same height tower?", options: ["(t1+t2)/2", "(t1-t2)/2", "sqrt(t1*t2)", "sqrt(t1/t2)"], correct: 2, sol: "Standard relation t = √(t1*t2)." },
+        { q: "Rest with a = 20 cm/s^2 for 8s. Displacement?", options: ["64 m", "64 cm", "640 cm", "0.064 m"], correct: 2, sol: "s = 0.5 * 20 * 64 = 640 cm." },
+        { q: "Falls from 200m. Ratio of distance in each 2s interval (0-6s)?", options: ["1:4:9", "1:2:4", "1:3:5", "1:2:3"], correct: 2, sol: "Distances in successive equal time intervals are in ratio 1:3:5." },
+        { q: "Velocity at half height is 10 m/s. Max height attained?", options: ["16 m", "10 m", "20 m", "40 m"], correct: 1, sol: "10^2 = u^2 - 2g(H/2). Since u^2 = 2gH, 100 = 2gH - gH = gH. H = 10m." },
+        { q: "Up with u from tower, hits ground with 3u. Tower height?", options: ["3u^2/g", "4u^2/g", "6u^2/g", "9u^2/g"], correct: 1, sol: "(3u)^2 = u^2 + 2gh => 8u^2 = 2gh => h = 4u^2/g." },
+        { q: "x = 18t + 5t^2. Avg acceleration between 2s and 4s?", options: ["13 m/s^2", "10 m/s^2", "27 m/s^2", "37 m/s^2"], correct: 1, sol: "v = 18 + 10t. a = dv/dt = 10 (constant)." },
+        { q: "Balloon rising at 4.9m/s^2, ball released after 2s. Max height above ground?", options: ["14.7 m", "19.6 m", "9.8 m", "24.5 m"], correct: 0, sol: "h_release = 9.8m, v_release = 9.8m/s. Ball goes 4.9m higher. Total = 14.7m." },
+        { q: "Crosses A (20) and B (30) with uniform acceleration. Speed at midpoint?", options: ["25 m/s", "25.5 m/s", "24 m/s", "10*sqrt(6.5) m/s"], correct: 3, sol: "v_mid = √((20^2 + 30^2)/2) = √650." },
+        { q: "Thrown up with 9.8 m/s. Time to return?", options: ["1 s", "2 s", "3 s", "4 s"], correct: 1, sol: "t = 2u/g = 19.6 / 9.8 = 2s." },
+        { q: "x = αt^3 + βt^2 + γt + δ. Ratio of initial acceleration to initial velocity depends on:", options: ["α and γ", "β and γ", "α and β", "α only"], correct: 1, sol: "Init v = γ, Init a = 2β. Ratio = 2β/γ." },
+        { q: "Ratio of average speed to max speed for l(acc), 2l(const), 3l(dec)?", options: ["1/5", "2/5", "3/5", "4/5"], correct: 2, sol: "Calculation based on v-t graph area and time intervals yields 3/5." },
+        { q: "Initial v0 for h. For 3h, velocity should be:", options: ["sqrt(3)v0", "3v0", "9v0", "3/2v0"], correct: 0, sol: "h ∝ v^2, so v ∝ √h." },
+        { q: "16m tower, 5th drop starts when 1st hits. Distance between 2nd and 3rd?", options: ["3 m", "5 m", "7 m", "4 m"], correct: 1, sol: "Using ratios of distances 1:3:5:7, 3rd drop distance is 5m." },
+        { q: "Travels 9h/25 in last second. Height h?", options: ["100 m", "122.5 m", "145 m", "167.5 m"], correct: 1, sol: "Solve g(n-0.5) = (9/25)(0.5gn^2) for n=5, then h=122.5m." },
+        { q: "u=20, building height=25. Time to hit ground?", options: ["5 s", "4 s", "3 s", "6 s"], correct: 0, sol: "Solve -25 = 20t - 5t^2. t=5s." },
+        { q: "Distance covered during last t second of ascent?", options: ["ut - gt^2/2", "(u+gt)t", "ut", "gt^2/2"], correct: 3, sol: "Equivalent to distance in first t seconds of free fall." },
+        { q: "Covers 7x in last second, x in first. Time to ground?", options: ["3 s", "4 s", "5 s", "6 s"], correct: 1, sol: "7(0.5g) = 0.5g(2n-1) => n=4." },
+        { q: "u=2, retardation=0.1. First time at 15m distance?", options: ["10 s", "20 s", "30 s", "40 s"], correct: 0, sol: "15 = 2t - 0.05t^2. t=10 and t=30. First time is 10s." },
+        { q: "A and B start rest, a=2. B starts 1s later. Separation after B's first second?", options: ["1 m", "2 m", "3 m", "4 m"], correct: 2, sol: "sA(2s) = 4, sB(1s) = 1. Difference = 3m." },
+        { q: "v = at. Distance in first 4s?", options: ["4a", "12a", "6a", "8a"], correct: 3, sol: "s = ∫at dt = 0.5at^2. For t=4, s=8a." },
+        { q: "Ball every second. Next when prev v=0. Rise height?", options: ["2 m", "5 m", "8 m", "10 m"], correct: 1, sol: "u = gt = 10. h = u^2/2g = 5m." },
+        { q: "a = bt. Init v0. Distance in time t?", options: ["v0t + bt^3/6", "v0t + bt^3/3", "v0t + bt^2/3", "v0t + bt^2/2"], correct: 0, sol: "Integrate a twice: v = v0 + 0.5bt^2, s = v0t + bt^3/6." },
+        { q: "Ratio of time taken to fall from h and 2h?", options: ["1:sqrt(2)", "sqrt(2):1", "2:1", "1:2"], correct: 0, sol: "t ∝ √h." },
+        { q: "Velocity reduces by 3/4 in t0. Total time to stop?", options: ["4/3 t0", "3/2 t0", "5/3 t0", "8/3 t0"], correct: 0, sol: "Deceleration is 3u/4t0. Remaining u/4 takes t0/3. Total = 4t0/3." },
+        { q: "a = 3t^2 + 2t + 2. Init v=2. Velocity at 2s?", options: ["12 m/s", "14 m/s", "16 m/s", "18 m/s"], correct: 3, sol: "v = t^3 + t^2 + 2t + 2. v(2) = 8+4+4+2 = 18m/s." },
+        { q: "A at 8m/s constant. B starts from rest, a=4. Time to meet?", options: ["2 s", "4 s", "6 s", "8 s"], correct: 1, sol: "8t = 0.5*4*t^2 => 8t = 2t^2 => t=4s." }
+    ];
+
+    let current = 0;
+    let timeRemaining = 3600; // 1 Hour
+    let interval;
+    let userState = questions.map(() => ({ selected: null, checked: false, timeSpent: 0, scored: false }));
+    let startTime;
+
+    function login() {
+        const u = document.getElementById('userIn').value;
+        const p = document.getElementById('passIn').value;
+        if(u === "KINEMATICS" && p === "NABHANYA") {
+            document.getElementById('login-box').classList.add('hidden');
+            document.getElementById('test-box').classList.remove('hidden');
+            startTimer();
+            loadQ();
+        } else {
+            document.getElementById('err').innerText = "Wrong Login ID or Password";
+        }
+    }
+
+    function startTimer() {
+        interval = setInterval(() => {
+            timeRemaining--;
+            let mins = Math.floor(timeRemaining / 60);
+            let secs = timeRemaining % 60;
+            document.getElementById('timer').innerText = `${mins}:${secs.toString().padStart(2, '0')}`;
+            if(timeRemaining <= 0) finish();
+        }, 1000);
+    }
+
+    function loadQ() {
+        startTime = Date.now();
+        const q = questions[current];
+        document.getElementById('q-idx').innerText = current + 1;
+        document.getElementById('q-display').innerText = q.q;
+        
+        const opts = document.getElementById('opt-display');
+        opts.innerHTML = '';
+        q.options.forEach((o, i) => {
+            const div = document.createElement('div');
+            div.className = 'option';
+            div.innerText = o;
+            if(userState[current].selected === i) div.style.borderColor = "#333";
+            div.onclick = () => { if(!userState[current].checked) { userState[current].selected = i; loadQ(); } };
+            opts.appendChild(div);
+        });
+
+        const sol = document.getElementById('sol-box');
+        if(userState[current].checked) {
+            sol.classList.remove('hidden');
+            sol.innerHTML = `<strong>Explanation:</strong> ${q.sol}`;
+            document.getElementById('check-btn').classList.add('hidden');
+            const d = document.getElementsByClassName('option');
+            if(userState[current].selected === q.correct) {
+                d[q.correct].classList.add('correct');
+            } else {
+                if(userState[current].selected !== null) d[userState[current].selected].classList.add('wrong');
+                d[q.correct].classList.add('correct');
+            }
+        } else {
+            sol.classList.add('hidden');
+            document.getElementById('check-btn').classList.remove('hidden');
+        }
+
+        document.getElementById('p-btn').disabled = (current === 0);
+        document.getElementById('n-btn').classList.toggle('hidden', current === questions.length - 1);
+        document.getElementById('s-btn').classList.toggle('hidden', current !== questions.length - 1);
+    }
+
+    function checkQ() {
+        if(userState[current].selected === null) return alert("Please select an option.");
+        userState[current].checked = true;
+        if(userState[current].selected === questions[current].correct) {
+            userState[current].scored = true;
+        }
+        loadQ();
+    }
+
+    function nav(step) {
+        userState[current].timeSpent += Math.floor((Date.now() - startTime) / 1000);
+        current += step;
+        loadQ();
+    }
+
+    function finish() {
+        userState[current].timeSpent += Math.floor((Date.now() - startTime) / 1000);
+        clearInterval(interval);
+        const finalScore = userState.filter(s => s.scored).length;
+        document.getElementById('test-box').classList.add('hidden');
+        document.getElementById('result-box').classList.remove('hidden');
+        document.getElementById('score-val').innerText = finalScore;
+
+        let table = `<table><tr><th>#</th><th>Result</th><th>Time</th></tr>`;
+        userState.forEach((s, i) => {
+            table += `<tr><td>${i+1}</td><td>${s.scored ? "Correct" : "Incorrect"}</td><td>${s.timeSpent}s</td></tr>`;
+        });
+        table += `</table>`;
+        document.getElementById('analytics').innerHTML = table;
+    }
+</script>
+</body>
+</html>
